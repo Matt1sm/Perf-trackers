@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Training Prog"/>
+<title>Training Prog 💪</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f1117;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;min-height:100vh;padding-bottom:70px}
+#header{background:#1a1d27;border-bottom:1px solid #2a2d3e;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px}
+#header-left{display:flex;align-items:center;gap:10px}
+#header-title{font-weight:700;font-size:15px}
+#header-sub{font-size:11px;color:#64748b}
+#header-right{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.hbtn{background:#252836;border:1px solid #2a2d3e;border-radius:8px;color:#e2e8f0;padding:6px 12px;font-size:12px;cursor:pointer;font-weight:600}
+#save-btn{background:#6c63ff;border:none;border-radius:8px;color:#fff;padding:6px 14px;font-size:12px;cursor:pointer;font-weight:700;min-width:80px;transition:background 0.3s}
+input[type=date]{background:#252836;border:1px solid #2a2d3e;border-radius:8px;color:#e2e8f0;padding:6px 8px;font-size:12px;cursor:pointer}
+#history-panel{background:#1a1d27;border-bottom:1px solid #2a2d3e;padding:14px 16px;display:none}
+#hist-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+#hist-filter{background:#252836;border:1px solid #2a2d3e;border-radius:8px;color:#e2e8f0;padding:5px 10px;font-size:12px;width:160px}
+#hist-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
+#main{padding:16px;overflow-x:auto}
+#table-wrap{min-width:900px}
+.col-headers{display:grid;grid-template-columns:28px 130px 2fr 120px 150px 70px 70px 90px 110px 32px;gap:4px;padding:0 4px 8px;color:#64748b;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em}
+#rows-container{display:flex;flex-direction:column;gap:4px}
+.cat-header{background:#1e2235;border:1px solid #2a2d3e;border-radius:8px;padding:8px 12px;font-weight:700;font-size:13px;color:#8b85ff;margin:8px 0 4px;display:flex;align-items:center;gap:8px}
+.row-wrap{position:relative}
+.pb-bar{position:absolute;left:-2px;top:0;bottom:0;width:3px;background:#22c55e;border-radius:2px;display:none}
+.row{display:grid;grid-template-columns:28px 130px 2fr 120px 150px 70px 70px 90px 110px 32px;gap:4px;align-items:center}
+.row-num{text-align:center;color:#64748b;font-size:11px;font-weight:600}
+.ex-wrap{position:relative}
+.dropdown{position:absolute;top:100%;left:0;right:0;background:#1a1d27;border:1px solid #6c63ff;border-radius:8px;z-index:200;max-height:200px;overflow-y:auto;margin-top:2px;box-shadow:0 8px 24px rgba(0,0,0,0.5);display:none}
+.dropdown-item{padding:7px 10px;font-size:13px;cursor:pointer;border-bottom:1px solid #2a2d3e;display:flex;justify-content:space-between;align-items:center;color:#e2e8f0}
+.dropdown-item:hover{background:#6c63ff33}
+.dropdown-pr{color:#8b85ff;font-size:10px}
+.cell{width:100%;background:#252836;border:1px solid #2a2d3e;border-radius:7px;color:#e2e8f0;padding:6px 8px;font-size:12px;outline:none;height:34px;font-family:inherit;transition:border 0.15s}
+.cell:focus{border-color:#6c63ff;background:#1e2235}
+.cell-weight{color:#8b85ff;font-weight:700}
+.cell-weight.pb{color:#22c55e}
+.del-btn{background:transparent;border:1px solid transparent;border-radius:6px;color:#64748b;font-size:16px;cursor:pointer;height:34px;width:32px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.del-btn:hover{color:#ef4444;border-color:#ef4444}
+#add-btn{background:transparent;border:1.5px dashed #2a2d3e;border-radius:8px;color:#64748b;padding:10px;width:100%;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;font-family:inherit;transition:all 0.15s}
+#add-btn:hover{border-color:#6c63ff;color:#8b85ff}
+#bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#1a1d27;border-top:1px solid #2a2d3e;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#64748b}
+#total-kg{color:#8b85ff;font-weight:700}
+.hist-entry{background:#252836;border:1px solid #2a2d3e;border-radius:10px;overflow:hidden}
+.hist-entry-header{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer}
+.hist-date{font-size:13px;font-weight:700;color:#8b85ff}
+.hist-actions{display:flex;gap:6px;align-items:center}
+.hist-load{background:#6c63ff;border:none;border-radius:6px;color:#fff;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:600}
+.hist-del{background:transparent;border:1px solid #ef4444;border-radius:6px;color:#ef4444;padding:3px 8px;font-size:12px;cursor:pointer}
+.hist-body{border-top:1px solid #2a2d3e;padding:8px 12px;overflow-x:auto;display:none}
+.hist-table{width:100%;border-collapse:collapse;font-size:11px;min-width:600px}
+.hist-table th{text-align:left;padding:3px 6px;font-weight:600;color:#64748b}
+.hist-table td{padding:4px 6px;border-top:1px solid #2a2d3e}
+.pb-trophy{position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:9px;color:#22c55e}
+select.cell option{background:#1a1d27}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-left">
+    <span style="font-size:20px">💪</span>
+    <div>
+      <div id="header-title">Training Prog</div>
+      <div id="header-sub"></div>
+    </div>
+  </div>
+  <div id="header-right">
+    <input type="date" id="date-input"/>
+    <button class="hbtn" onclick="toggleHistory()">📁 <span id="hist-count">0</span></button>
+    <button id="save-btn" onclick="saveSession()">💾 Sauver</button>
+  </div>
+</div>
+
+<div id="history-panel">
+  <div id="hist-header">
+    <div style="font-weight:700;font-size:14px">📂 Archives</div>
+    <input type="text" id="hist-filter" placeholder="Filtrer exercice…" oninput="renderHistory()"/>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<div id="main">
+  <div id="table-wrap">
+    <div class="col-headers">
+      <div></div>
+      <div>Catégorie</div>
+      <div>Exercice</div>
+      <div>Méthode</div>
+      <div>Note perso</div>
+      <div>Reps</div>
+      <div>Séries</div>
+      <div>Poids (kg)</div>
+      <div>Date prog</div>
+      <div></div>
+    </div>
+    <div id="rows-container"></div>
+    <button id="add-btn" onclick="addRow()">+ Ajouter un exercice <span style="font-size:11px">(ou Tab / ↵)</span></button>
+  </div>
+</div>
+
+<div id="bottom-bar">
+  <div style="display:flex;gap:14px"><span>Tab/↵ = avancer</span><span>🏆 = nouveau PR</span></div>
+  <span id="total-kg">0 kg total</span>
+</div>
+
+<script>
+const CATEGORIES = [
+  "1 – Pecs bibi",
+  "2 – Dos épaules tri",
+  "3 – Jambino",
+  "4 – Pecs",
+  "Autre"
+];
+
+const EXERCISES_BY_CAT = {
+  "1 – Pecs bibi": ["Incliné SMITH","Chest PRESS Clas","Ecarte Couche Nouv","Pupitre","C MARTEAU","Supi","Curl Class","Test press lebousseuh"],
+  "2 – Dos épaules tri": ["T VERT","T Horiz","ROW","Mili","Latéral","Lat machine habi"],
+  "3 – Jambino": ["Addu","Leg Curl ischios","Leg curl quad","Press","Test nv machine"],
+  "4 – Pecs": ["Incliné SMITH","Chest PRESS Clas","Ecarte Couche Nouv","Pupitre","C MARTEAU","Supi"],
+  "Autre": []
+};
+
+const ALL_EXERCISES = [...new Set(Object.values(EXERCISES_BY_CAT).flat())];
+
+const METHODES = ["","Back off et drop set dernière","Back off 1ere serie","Retenu Phase excentrique","Drop SET","Drop SET 2 serie","S PROG","Bientôt retient phase excentrique","Autre"];
+
+const FIELDS = ["cat","exercise","methode","note","reps","sets","weight","dateprog"];
+
+let rows = [newRow()];
+let history = [];
+let currentDate = todayStr();
+let showHistory = false;
+let expandedId = null;
+
+function todayStr(){return new Date().toISOString().split("T")[0];}
+function fmtDate(d){if(!d)return"";const[y,m,day]=d.split("-");return`${day}/${m}/${y}`;}
+function uid(){return Math.random().toString(36).slice(2);}
+function newRow(){return{id:uid(),cat:"",exercise:"",methode:"",note:"",reps:"",sets:"",weight:"",daterog:""};}
+
+function load(){
+  try{const h=localStorage.getItem("tp_h");if(h)history=JSON.parse(h);}catch{}
+  try{const d=localStorage.getItem("tp_d");if(d)currentDate=d;}catch{}
+  document.getElementById("date-input").value=currentDate;
+  updateSubtitle();
+}
+
+function saveLocal(){
+  try{localStorage.setItem("tp_h",JSON.stringify(history));}catch{}
+  try{localStorage.setItem("tp_d",currentDate);}catch{}
+}
+
+function updateSubtitle(){
+  document.getElementById("header-sub").textContent="Session du "+fmtDate(currentDate);
+  document.getElementById("hist-count").textContent=history.length;
+}
+
+function getPB(ex){
+  const all=history.flatMap(h=>h.rows).filter(r=>r.exercise===ex&&r.weight);
+  if(!all.length)return null;
+  return Math.max(...all.map(r=>parseFloat(r.weight)||0));
+}
+
+function updateTotal(){
+  const t=rows.filter(r=>r.weight).reduce((s,r)=>s+(parseFloat(r.sets)||1)*(parseFloat(r.weight)||0),0);
+  document.getElementById("total-kg").textContent=t.toFixed(0)+" kg total";
+}
+
+function updateRowField(id,field,value){
+  const r=rows.find(r=>r.id===id);
+  if(r){r[field]=value;}
+  updateTotal();
+}
+
+function getExListForCat(cat){
+  if(cat&&EXERCISES_BY_CAT[cat])return EXERCISES_BY_CAT[cat];
+  return ALL_EXERCISES;
+}
+
+function renderRows(){
+  const container=document.getElementById("rows-container");
+  container.innerHTML="";
+  rows.forEach((row,ri)=>{
+    const pb=getPB(row.exercise);
+    const cw=parseFloat(row.weight)||0;
+    const isPB=pb&&cw>pb;
+
+    const wrap=document.createElement("div");
+    wrap.className="row-wrap";
+    wrap.id="wrap-"+row.id;
+
+    const bar=document.createElement("div");
+    bar.className="pb-bar";
+    if(isPB)bar.style.display="block";
+    wrap.appendChild(bar);
+
+    const rowDiv=document.createElement("div");
+    rowDiv.className="row";
+
+    // Num
+    const num=document.createElement("div");
+    num.className="row-num";
+    num.textContent=ri+1;
+    rowDiv.appendChild(num);
+
+    // Catégorie select
+    const catSel=document.createElement("select");
+    catSel.className="cell";
+    catSel.dataset.id=row.id;catSel.dataset.field="cat";catSel.dataset.ri=ri;
+    ["",...CATEGORIES].forEach(c=>{
+      const o=document.createElement("option");
+      o.value=c;o.textContent=c||"Catégorie…";
+      if(c===row.cat)o.selected=true;
+      catSel.appendChild(o);
+    });
+    catSel.onchange=function(){updateRowField(row.id,"cat",this.value);refreshExDropdown(row.id);};
+    rowDiv.appendChild(catSel);
+
+    // Exercise
+    const exWrap=document.createElement("div");
+    exWrap.className="ex-wrap";
+    const exInput=document.createElement("input");
+    exInput.type="text";exInput.className="cell";
+    exInput.placeholder="Exercice…";exInput.value=row.exercise;
+    exInput.dataset.id=row.id;exInput.dataset.field="exercise";exInput.dataset.ri=ri;
+    exInput.oninput=function(){updateRowField(row.id,"exercise",this.value);showDropdownFor(row.id,this.value,ri);};
+    exInput.onfocus=function(){showDropdownFor(row.id,this.value,ri);};
+    exInput.onblur=function(){setTimeout(()=>{const d=document.getElementById("dd-"+row.id);if(d)d.style.display="none";},160);};
+    exInput.onkeydown=function(e){handleKey(e,ri,"exercise");};
+    const dd=document.createElement("div");
+    dd.className="dropdown";dd.id="dd-"+row.id;
+    exWrap.appendChild(exInput);exWrap.appendChild(dd);
+    rowDiv.appendChild(exWrap);
+
+    // Méthode select
+    const metSel=document.createElement("select");
+    metSel.className="cell";
+    metSel.dataset.id=row.id;metSel.dataset.field="methode";metSel.dataset.ri=ri;
+    METHODES.forEach(m=>{
+      const o=document.createElement("option");
+      o.value=m;o.textContent=m||"Méthode…";
+      if(m===row.methode)o.selected=true;
+      metSel.appendChild(o);
+    });
+    metSel.onchange=function(){updateRowField(row.id,"methode",this.value);};
+    rowDiv.appendChild(metSel);
+
+    // Note perso
+    rowDiv.appendChild(makeInput("text",row.id,"note",row.note,"Note à moi…",ri));
+
+    // Reps
+    rowDiv.appendChild(makeInput("text",row.id,"reps",row.reps,"ex: 8-12",ri));
+
+    // Séries
+    rowDiv.appendChild(makeInput("number",row.id,"sets",row.sets,"3",ri));
+
+    // Poids
+    const wWrap=document.createElement("div");
+    wWrap.style.position="relative";
+    const wInput=makeInput("number",row.id,"weight",row.weight,"ex: 20",ri);
+    wInput.step="0.5";
+    wInput.classList.add("cell-weight");
+    if(isPB)wInput.classList.add("pb");
+    wInput.oninput=function(){updateRowField(row.id,"weight",this.value);refreshRow(row.id);};
+    if(isPB){const t=document.createElement("span");t.className="pb-trophy";t.textContent="🏆";wWrap.appendChild(t);}
+    wWrap.appendChild(wInput);
+    rowDiv.appendChild(wWrap);
+
+    // Date prog
+    const dpInput=makeInput("text",row.id,"daterog",row.daterog||"",fmtDate(currentDate),ri);
+    dpInput.placeholder=fmtDate(currentDate);
+    rowDiv.appendChild(dpInput);
+
+    // Delete
+    const del=document.createElement("button");
+    del.className="del-btn";del.innerHTML="×";
+    del.onclick=function(){deleteRow(row.id);};
+    rowDiv.appendChild(del);
+
+    wrap.appendChild(rowDiv);
+    container.appendChild(wrap);
+  });
+  updateTotal();
+}
+
+function makeInput(type,id,field,value,placeholder,ri){
+  const inp=document.createElement("input");
+  inp.type=type;inp.className="cell";
+  inp.value=value;inp.placeholder=placeholder;
+  inp.dataset.id=id;inp.dataset.field=field;inp.dataset.ri=ri;
+  inp.oninput=function(){updateRowField(id,field,this.value);};
+  inp.onkeydown=function(e){handleKey(e,parseInt(this.dataset.ri),field);};
+  return inp;
+}
+
+function showDropdownFor(id,val,ri){
+  const dd=document.getElementById("dd-"+id);
+  if(!dd)return;
+  const row=rows.find(r=>r.id===id);
+  const exList=getExListForCat(row?row.cat:"");
+  const filtered=exList.filter(ex=>!val||ex.toLowerCase().includes(val.toLowerCase())).slice(0,10);
+  dd.innerHTML="";
+  filtered.forEach(ex=>{
+    const item=document.createElement("div");
+    item.className="dropdown-item";
+    const name=document.createElement("span");name.textContent=ex;item.appendChild(name);
+    const pb=getPB(ex);
+    if(pb){const pr=document.createElement("span");pr.className="dropdown-pr";pr.textContent="PR: "+pb+"kg";item.appendChild(pr);}
+    item.onmousedown=function(){
+      updateRowField(id,"exercise",ex);
+      const inp=document.querySelector(`input[data-id="${id}"][data-field="exercise"]`);
+      if(inp)inp.value=ex;
+      dd.style.display="none";
+      focusCell(ri,"methode");
+    };
+    dd.appendChild(item);
+  });
+  dd.style.display=filtered.length?"block":"none";
+}
+
+function refreshExDropdown(id){
+  const inp=document.querySelector(`input[data-id="${id}"][data-field="exercise"]`);
+  if(inp)showDropdownFor(id,inp.value,parseInt(inp.dataset.ri));
+}
+
+function refreshRow(id){
+  const row=rows.find(r=>r.id===id);
+  if(!row)return;
+  const pb=getPB(row.exercise);
+  const cw=parseFloat(row.weight)||0;
+  const isPB=pb&&cw>pb;
+  const wrap=document.getElementById("wrap-"+id);
+  if(!wrap)return;
+  const bar=wrap.querySelector(".pb-bar");
+  if(bar)bar.style.display=isPB?"block":"none";
+  const wInput=wrap.querySelector(".cell-weight");
+  if(wInput){wInput.classList.toggle("pb",isPB);}
+  updateTotal();
+}
+
+function focusCell(ri,field){
+  setTimeout(()=>{
+    const el=document.querySelector(`[data-ri="${ri}"][data-field="${field}"]`);
+    if(el)el.focus();
+  },30);
+}
+
+function handleKey(e,ri,field){
+  const fi=FIELDS.indexOf(field);
+  if(e.key==="Tab"||e.key==="Enter"){
+    e.preventDefault();
+    if(fi<FIELDS.length-1){focusCell(ri,FIELDS[fi+1]);}
+    else if(ri===rows.length-1){addRow();setTimeout(()=>focusCell(ri+1,"cat"),80);}
+    else{focusCell(ri+1,"cat");}
+  }
+  if(e.key==="ArrowDown"&&ri<rows.length-1){e.preventDefault();focusCell(ri+1,field);}
+  if(e.key==="ArrowUp"&&ri>0){e.preventDefault();focusCell(ri-1,field);}
+}
+
+function addRow(){rows.push(newRow());renderRows();}
+function deleteRow(id){if(rows.length>1){rows=rows.filter(r=>r.id!==id);renderRows();}}
+
+function saveSession(){
+  const valid=rows.filter(r=>r.exercise.trim()||r.cat.trim());
+  if(!valid.length)return;
+  const entry={id:uid(),date:currentDate,rows:valid,savedAt:new Date().toISOString()};
+  const idx=history.findIndex(h=>h.date===currentDate);
+  if(idx>=0)history[idx]=entry;else history.unshift(entry);
+  history.sort((a,b)=>b.date.localeCompare(a.date));
+  saveLocal();updateSubtitle();
+  const btn=document.getElementById("save-btn");
+  btn.textContent="✓ Sauvé!";btn.style.background="#22c55e";
+  setTimeout(()=>{btn.textContent="💾 Sauver";btn.style.background="#6c63ff";},2000);
+  renderHistory();
+}
+
+function toggleHistory(){
+  showHistory=!showHistory;
+  document.getElementById("history-panel").style.display=showHistory?"block":"none";
+  document.getElementById("hist-btn")||document.querySelectorAll(".hbtn")[0];
+  renderHistory();
+}
+
+function renderHistory(){
+  const filter=document.getElementById("hist-filter").value.toLowerCase();
+  const list=document.getElementById("hist-list");
+  const filtered=filter?history.filter(h=>h.rows.some(r=>r.exercise.toLowerCase().includes(filter))):history;
+  list.innerHTML="";
+  if(!filtered.length){list.innerHTML='<div style="color:#64748b;font-size:13px;text-align:center;padding:16px">Aucune session enregistrée</div>';return;}
+  filtered.forEach(entry=>{
+    const div=document.createElement("div");div.className="hist-entry";
+    const header=document.createElement("div");header.className="hist-entry-header";
+    header.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;color:#8b85ff">📅 ${fmtDate(entry.date)}</span><span style="font-size:11px;color:#64748b">${entry.rows.length} ex.</span></div>`;
+    const actions=document.createElement("div");actions.className="hist-actions";
+    const loadBtn=document.createElement("button");loadBtn.className="hist-load";loadBtn.textContent="↩ Charger";
+    loadBtn.onclick=function(e){e.stopPropagation();loadSession(entry);};
+    const delBtn=document.createElement("button");delBtn.className="hist-del";delBtn.textContent="🗑";
+    delBtn.onclick=function(e){e.stopPropagation();history=history.filter(h=>h.id!==entry.id);saveLocal();updateSubtitle();renderHistory();};
+    const toggle=document.createElement("span");toggle.style.color="#64748b";toggle.style.fontSize="11px";toggle.textContent=expandedId===entry.id?"▲":"▼";
+    actions.appendChild(loadBtn);actions.appendChild(delBtn);actions.appendChild(toggle);
+    header.appendChild(actions);
+    header.onclick=function(){expandedId=expandedId===entry.id?null:entry.id;renderHistory();};
+    div.appendChild(header);
+    if(expandedId===entry.id){
+      const body=document.createElement("div");body.className="hist-body";body.style.display="block";
+      let html='<table class="hist-table"><thead><tr><th>Cat.</th><th>Exercice</th><th>Méthode</th><th>Note</th><th>Reps</th><th>Séries</th><th>Poids</th><th>Date prog</th></tr></thead><tbody>';
+      entry.rows.forEach(r=>{html+=`<tr><td style="color:#8b85ff">${r.cat||"—"}</td><td style="font-weight:600">${r.exercise}</td><td style="color:#64748b;font-size:10px">${r.methode||"—"}</td><td style="color:#64748b;font-style:italic;font-size:10px">${r.note||"—"}</td><td style="color:#64748b">${r.reps||"—"}</td><td style="color:#64748b">${r.sets||"—"}</td><td style="color:#8b85ff;font-weight:700">${r.weight?r.weight+" kg":"—"}</td><td style="color:#64748b">${r.daterog||"—"}</td></tr>`;});
+      html+="</tbody></table>";body.innerHTML=html;div.appendChild(body);
+    }
+    list.appendChild(div);
+  });
+}
+
+function loadSession(entry){
+  currentDate=entry.date;
+  document.getElementById("date-input").value=currentDate;
+  saveLocal();updateSubtitle();
+  rows=entry.rows.map(r=>({...r,id:r.id||uid()}));
+  renderRows();showHistory=false;
+  document.getElementById("history-panel").style.display="none";
+  expandedId=null;
+}
+
+document.getElementById("date-input").onchange=function(){currentDate=this.value;saveLocal();updateSubtitle();};
+
+load();renderRows();updateSubtitle();
+</script>
+</body>
+</html>
